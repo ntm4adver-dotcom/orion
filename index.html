@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orion Trading Bot — منصة التداول الذكي</title>
+  <meta name="description" content="Orion Trading Bot - منصة تداول العملات الرقمية الذكية تعمل على Binance وOKX مع الذكاء الاصطناعي" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Sidebar Navigation -->
+  <nav id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-orb">
+        <div class="logo-orb-inner"></div>
+      </div>
+      <div class="logo-text">
+        <span class="logo-title">ORION</span>
+        <span class="logo-sub">Trading Bot v3</span>
+      </div>
+    </div>
+
+    <ul class="nav-items">
+      <li class="nav-item active" data-page="dashboard" id="nav-dashboard">
+        <span class="nav-icon">📡</span>
+        <span class="nav-label">الفاحص</span>
+        <span class="nav-pulse" id="scanner-pulse"></span>
+      </li>
+      <li class="nav-item" data-page="signals" id="nav-signals">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">الإشارات</span>
+        <span class="nav-badge" id="signals-badge" style="display:none">0</span>
+      </li>
+      <li class="nav-item" data-page="autotrading" id="nav-autotrading">
+        <span class="nav-icon">⚡</span>
+        <span class="nav-label">التداول الآلي</span>
+      </li>
+      <li class="nav-item" data-page="ai" id="nav-ai">
+        <span class="nav-icon">🧠</span>
+        <span class="nav-label">المتداول الذكي</span>
+      </li>
+      <li class="nav-item" data-page="settings" id="nav-settings">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">الإعدادات</span>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="connection-status" id="connection-status">
+        <span class="status-dot connected"></span>
+        <span class="status-text">متصل</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile top bar -->
+  <header id="mobile-header">
+    <button id="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+    <span class="mobile-title">ORION</span>
+    <span class="nav-badge" id="mobile-signals-badge" style="display:none">0</span>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content">
+
+    <!-- =================== DASHBOARD PAGE =================== -->
+    <div class="page active" id="page-dashboard">
+      <!-- Header -->
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">🛸 فاحص أوريون الذكي</h1>
+          <p class="page-subtitle">محرك التحليل الكمي الفوري للعملات الرقمية</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline" id="btn-quick-scan" onclick="doQuickScan()">⚡ فحص خاطف</button>
+          <button class="btn btn-primary" id="btn-toggle-scan" onclick="toggleScanner()">▶ تشغيل الفحص</button>
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">مؤشر الخوف والطمع</div>
+          <div class="stat-value" id="fg-value">--</div>
+          <div class="stat-sub" id="fg-label">جاري الجلب...</div>
+          <div class="progress-bar"><div class="progress-fill cyan" id="fg-bar" style="width:50%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">اتجاه السوق العام</div>
+          <div class="stat-value" id="mt-value">--</div>
+          <div class="stat-sub" id="mt-label">جاري التحليل...</div>
+          <div class="progress-bar"><div class="progress-fill gold" id="mt-bar" style="width:50%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">الإشارات النشطة</div>
+          <div class="stat-value green" id="active-signals-count">0</div>
+          <div class="stat-sub">صفقة نشطة الآن</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">الفحص القادم</div>
+          <div class="stat-value cyan" id="countdown-display">--</div>
+          <div class="stat-sub" id="scan-status-text">الفاحص متوقف</div>
+        </div>
+      </div>
+
+      <!-- Scanner Controls -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-row">
+            <span class="status-dot" id="scanner-status-dot"></span>
+            <h2 class="card-title">حالة الفاحص التلقائي</h2>
+          </div>
+          <div class="scanner-controls">
+            <label class="toggle-switch">
+              <input type="checkbox" id="auto-scan-toggle" onchange="onAutoScanToggle(this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+            <span id="scanner-toggle-label">الفحص التلقائي</span>
+          </div>
+        </div>
+        <div class="scan-interval-row">
+          <span>فاصل الفحص:</span>
+          <select id="scan-interval-select" onchange="onScanIntervalChange(this.value)">
+            <option value="30">30 ثانية</option>
+            <option value="60" selected>60 ثانية</option>
+            <option value="120">2 دقيقة</option>
+            <option value="300">5 دقائق</option>
+            <option value="600">10 دقائق</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Live Log Terminal -->
+      <div class="card terminal-card">
+        <div class="card-header">
+          <div class="card-title-row">
+            <div class="terminal-dot green"></div>
+            <h2 class="card-title">سجل العمليات الفوري</h2>
+          </div>
+          <button class="btn btn-sm btn-ghost" onclick="clearLogs()">🗑️ مسح</button>
+        </div>
+        <div class="terminal" id="log-terminal">
+          <div class="terminal-line dim">⬛ جاهز — بانتظار بدء الفحص...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== SIGNALS PAGE =================== -->
+    <div class="page" id="page-signals">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">📊 سجل الإشارات</h1>
+          <p class="page-subtitle">جميع إشارات التداول المكتشفة ونتائجها</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline btn-danger" onclick="clearAllSignals()">🗑️ مسح الكل</button>
+        </div>
+      </div>
+
+      <!-- Win Rate Card -->
+      <div class="card win-rate-card">
+        <div class="wr-grid">
+          <div class="wr-item">
+            <div class="wr-label">إجمالي الإشارات</div>
+            <div class="wr-value" id="wr-total">0</div>
+          </div>
+          <div class="wr-item">
+            <div class="wr-label">أهداف محققة (TP)</div>
+            <div class="wr-value green" id="wr-tp">0</div>
+          </div>
+          <div class="wr-item">
+            <div class="wr-label">وقف خسارة (SL)</div>
+            <div class="wr-value red" id="wr-sl">0</div>
+          </div>
+          <div class="wr-item">
+            <div class="wr-label">نسبة النجاح</div>
+            <div class="wr-value cyan" id="wr-rate">--</div>
+          </div>
+        </div>
+        <div class="progress-bar mt-12">
+          <div class="progress-fill green" id="wr-progress" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-bar">
+        <div class="filter-tabs">
+          <button class="filter-btn active" data-filter="ALL" onclick="filterSignals('ALL', this)">الكل</button>
+          <button class="filter-btn" data-filter="ACTIVE" onclick="filterSignals('ACTIVE', this)">نشطة</button>
+          <button class="filter-btn" data-filter="PENDING" onclick="filterSignals('PENDING', this)">معلقة</button>
+          <button class="filter-btn" data-filter="HIT_TP" onclick="filterSignals('HIT_TP', this)">أهداف ✅</button>
+          <button class="filter-btn" data-filter="HIT_SL" onclick="filterSignals('HIT_SL', this)">ستوب 🔴</button>
+          <button class="filter-btn" data-filter="CANCELLED" onclick="filterSignals('CANCELLED', this)">ملغاة</button>
+          <button class="filter-btn" data-filter="REPLACED" onclick="filterSignals('REPLACED', this)">مستبدلة</button>
+        </div>
+        <input class="search-input" type="text" id="signal-search" placeholder="🔍 بحث بالعملة..." oninput="searchSignals(this.value)" />
+      </div>
+
+      <!-- Signal Cards -->
+      <div id="signals-list">
+        <div class="empty-state" id="signals-empty">
+          <div class="empty-icon">📭</div>
+          <div class="empty-title">لا توجد إشارات بعد</div>
+          <div class="empty-sub">ابدأ الفاحص لاكتشاف فرص التداول</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== AUTO TRADING PAGE =================== -->
+    <div class="page" id="page-autotrading">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">⚡ التداول الآلي OKX</h1>
+          <p class="page-subtitle">تنفيذ الصفقات تلقائياً على منصة OKX Futures</p>
+        </div>
+      </div>
+
+      <!-- Connection Panel -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🔑 بيانات اعتماد API</h2>
+          <div class="card-title-row">
+            <label class="toggle-switch">
+              <input type="checkbox" id="okx-testnet-toggle" onchange="saveOkxSettings()">
+              <span class="toggle-slider"></span>
+            </label>
+            <span id="okx-testnet-label">Testnet</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>API Key</label>
+          <input type="password" id="okx-api-key" class="form-input" placeholder="أدخل OKX API Key" oninput="saveOkxSettings()" />
+        </div>
+        <div class="form-group">
+          <label>API Secret</label>
+          <input type="password" id="okx-api-secret" class="form-input" placeholder="أدخل OKX API Secret" oninput="saveOkxSettings()" />
+        </div>
+        <div class="form-group">
+          <label>Passphrase</label>
+          <input type="password" id="okx-passphrase" class="form-input" placeholder="أدخل Passphrase" oninput="saveOkxSettings()" />
+        </div>
+        <button class="btn btn-outline" id="btn-test-okx" onclick="testOkxConnection()" style="width:100%">🔌 اختبار الاتصال بـ OKX</button>
+        <div id="okx-test-result" class="mt-12" style="display:none"></div>
+      </div>
+
+      <!-- Auto Trading Toggle -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">التداول الآلي الفوري</h2>
+            <p class="card-sub-desc">يقوم النظام بتنفيذ الصفقات تلقائياً على OKX عند اكتشاف إشارة جديدة</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="auto-trading-toggle" onchange="onAutoTradingToggle(this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- OKX Data Integration -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">استخدام بيانات OKX</h2>
+            <p class="card-sub-desc">استخدام بيانات شموع OKX بدلاً من Binance</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="okx-data-toggle" onchange="saveOkxSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Trading Settings -->
+      <div class="card">
+        <h2 class="card-title mb-16">⚙️ إعدادات التداول</h2>
+        <div class="form-row">
+          <div class="form-group half">
+            <label>وضع الهامش</label>
+            <select class="form-input" id="okx-margin-mode" onchange="saveOkxSettings()">
+              <option value="cross">Cross (عبر)</option>
+              <option value="isolated">Isolated (معزول)</option>
+            </select>
+          </div>
+          <div class="form-group half">
+            <label>الرافعة المالية</label>
+            <input type="number" class="form-input" id="okx-leverage" value="10" min="1" max="125" oninput="saveOkxSettings()" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>نوع حجم الصفقة</label>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="volume-type" value="USDT" onchange="saveOkxSettings()" checked> حجم ثابت (USDT)
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="volume-type" value="PERCENTAGE" onchange="saveOkxSettings()"> نسبة من الرصيد
+            </label>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group half">
+            <label>حجم الصفقة (USDT)</label>
+            <input type="number" class="form-input" id="okx-volume-usdt" value="10" min="1" oninput="saveOkxSettings()" />
+          </div>
+          <div class="form-group half">
+            <label>نسبة من الرصيد (%)</label>
+            <input type="number" class="form-input" id="okx-volume-pct" value="10" min="1" max="100" oninput="saveOkxSettings()" />
+          </div>
+        </div>
+
+        <!-- Max Leverage -->
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">أقصى رافعة ممكنة</div>
+            <div class="toggle-desc">استخدام أعلى رافعة متاحة تلقائياً</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="okx-max-leverage-toggle" onchange="saveOkxSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Adaptive Stop Loss -->
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">وقف الخسارة التكيفي (Adaptive SL)</div>
+            <div class="toggle-desc">تحريك وقف الخسارة تلقائياً بناءً على حركة السعر</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="adaptive-sl-toggle" onchange="saveOkxSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="form-group" id="adaptive-sl-limit-row" style="display:none">
+          <label>حد الخسارة التكيفي (USDT)</label>
+          <input type="number" class="form-input" id="adaptive-sl-limit" value="1" min="0.1" step="0.1" oninput="saveOkxSettings()" />
+        </div>
+
+        <!-- OKX-only filter -->
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">فلترة عملات OKX فقط</div>
+            <div class="toggle-desc">فحص العملات المدرجة في عقود OKX الآجلة فقط</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="okx-filter-toggle" onchange="saveOkxSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Liquidity support -->
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">دعم السيولة</div>
+            <div class="toggle-desc">تفعيل خوارزميات دعم السيولة للصفقات</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="liquidity-support-toggle" onchange="saveOkxSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Balance Display -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">💰 الرصيد الحالي</h2>
+          <button class="btn btn-sm btn-ghost" onclick="refreshOkxBalance()">🔄 تحديث</button>
+        </div>
+        <div id="okx-balance-display">
+          <div class="balance-row">
+            <div class="balance-item">
+              <div class="balance-label">الرصيد الكلي</div>
+              <div class="balance-value" id="okx-total-balance">--</div>
+            </div>
+            <div class="balance-item">
+              <div class="balance-label">الرصيد المتاح</div>
+              <div class="balance-value cyan" id="okx-available-balance">--</div>
+            </div>
+            <div class="balance-item">
+              <div class="balance-label">الأرباح غير المحققة</div>
+              <div class="balance-value" id="okx-unrealized-pnl">--</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Open Positions -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📈 المراكز النشطة</h2>
+          <button class="btn btn-sm btn-ghost" onclick="refreshOkxPositions()">🔄 تحديث</button>
+        </div>
+        <div id="okx-positions-list">
+          <div class="empty-state-sm" id="positions-empty">لا توجد مراكز مفتوحة حالياً</div>
+        </div>
+      </div>
+
+      <!-- Pending Orders -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📋 الأوامر المعلقة</h2>
+          <button class="btn btn-sm btn-ghost" onclick="refreshOkxOrders()">🔄 تحديث</button>
+        </div>
+        <div id="okx-orders-list">
+          <div class="empty-state-sm" id="orders-empty">لا توجد أوامر معلقة</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== AI SMART TRADER PAGE =================== -->
+    <div class="page" id="page-ai">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">🧠 المتداول الذكي Super AI</h1>
+          <p class="page-subtitle">منظومة الإدارة الذاتية والتطور المغلق لتحقيق نسبة نجاح 90%+</p>
+        </div>
+        <div id="ai-status-badge" class="status-badge active">متصل بالشبكة العصبية ⚡</div>
+      </div>
+
+      <!-- AI Tabs -->
+      <div class="segment-tabs" id="ai-tabs">
+        <button class="seg-tab active" onclick="switchAiTab('dashboard', this)">الرئيسية</button>
+        <button class="seg-tab" onclick="switchAiTab('profiles', this)">ملفات العملات 🪙</button>
+        <button class="seg-tab" onclick="switchAiTab('learning', this)">التعلم المستمر</button>
+        <button class="seg-tab" onclick="switchAiTab('adaptation', this)">التكيف البرمجي</button>
+        <button class="seg-tab" onclick="switchAiTab('loop', this)">حلقة التحسين</button>
+      </div>
+
+      <!-- AI Dashboard Tab -->
+      <div class="ai-tab-content active" id="ai-tab-dashboard">
+        <!-- Win Rate Card -->
+        <div class="card">
+          <div class="ai-win-rate-header">
+            <div class="ai-brain-orb">🧠</div>
+            <div class="ai-metrics">
+              <div class="ai-metric-row">
+                <span class="metric-label">معدل النجاح الذاتي التراكمي (Win Rate):</span>
+                <span class="metric-value cyan" id="ai-win-rate">91.6%</span>
+              </div>
+              <div class="progress-bar mt-8">
+                <div class="progress-fill gradient" id="ai-wr-bar" style="width:91.6%"></div>
+              </div>
+              <div class="metric-sub-row">
+                <span id="ai-wr-current">الحالي: 91.6%</span>
+                <span class="green">الهدف المبرمج: 90%+</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- AI Toggle -->
+          <div class="toggle-row bordered">
+            <div>
+              <div class="toggle-label">تفعيل حلقة التحسين والتعلم المغلقة</div>
+              <div class="toggle-desc">يقوم النظام تلقائياً بتحليل نتائج الصفقات المكتملة وتوليد فرضيات وإعادة كتابة قيم الكود للوصول للهدف.</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="ai-enabled-toggle" checked onchange="onAiToggle(this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <!-- Trade Stats -->
+          <div class="ai-stats-row">
+            <div class="ai-stat">
+              <div class="ai-stat-label">الصفقات المراجعة</div>
+              <div class="ai-stat-value" id="ai-total-trades">0</div>
+            </div>
+            <div class="ai-stat green">
+              <div class="ai-stat-label">الأهداف المحققة (TP)</div>
+              <div class="ai-stat-value green" id="ai-tp-count">0</div>
+            </div>
+            <div class="ai-stat red">
+              <div class="ai-stat-label">الوقف المفعل (SL)</div>
+              <div class="ai-stat-value red" id="ai-sl-count">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Thought Stream -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-row">
+              <div class="terminal-dot green"></div>
+              <h2 class="card-title">تدفق الوعي والتحليل اللحظي للـ AI</h2>
+            </div>
+          </div>
+          <div class="ai-terminal" id="ai-thought-terminal">
+            <span class="ai-thought">🧠 [التعلم الذاتي] جاري مراجعة آخر الصفقات المكتملة...</span>
+          </div>
+        </div>
+
+        <!-- AI Pillars -->
+        <div class="card">
+          <h2 class="card-title mb-16">ركائز نظام الذكاء الاصطناعي الفائق:</h2>
+          <div class="pillar-item">
+            <div class="pillar-icon">📚</div>
+            <div>
+              <div class="pillar-title">1. التعلم المستمر من الصفقات</div>
+              <div class="pillar-desc">يحلل البوت كل صفقة رابحة أو خاسرة لاستخراج الأسباب من سلوك السوق والأحجام والسيولة وقت التنفيذ.</div>
+            </div>
+          </div>
+          <div class="pillar-item">
+            <div class="pillar-icon">🔧</div>
+            <div>
+              <div class="pillar-title">2. التكيف والتحسين الديناميكي</div>
+              <div class="pillar-desc">تلقائياً وبلا تدخل بشري، يقوم الذكاء الاصطناعي بإعادة كتابة معلمات تصفية الصفقات وفلاتر العملات.</div>
+            </div>
+          </div>
+          <div class="pillar-item">
+            <div class="pillar-icon">🔄</div>
+            <div>
+              <div class="pillar-title">3. حلقة التحسين والباكتيست</div>
+              <div class="pillar-desc">منظومة مغلقة تضع فرضيات تشغيلية، تفحصها عبر باكتست وهمي سريع، وتعتمد أفضل كود برمجي فوراً.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coin Profiles Tab -->
+      <div class="ai-tab-content" id="ai-tab-profiles">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🪙 ملفات سلوك العملات الذاتية</h2>
+            <button class="btn btn-outline btn-sm" id="btn-gen-profiles" onclick="generateCoinProfiles()">⚡ توليد الملفات</button>
+          </div>
+          <div id="coin-profiles-list">
+            <div class="empty-state-sm">قم بتشغيل الفاحص لبناء ملفات التعلم الذاتي للعملات.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Learning Tab -->
+      <div class="ai-tab-content" id="ai-tab-learning">
+        <div class="card">
+          <h2 class="card-title mb-16">📖 سجل التعلم الذاتي</h2>
+          <div id="learning-list">
+            <div class="empty-state-sm">لا توجد بيانات تعلم بعد. ستظهر هنا بعد اكتمال بعض الصفقات.</div>
+          </div>
+        </div>
+
+        <!-- AI Params -->
+        <div class="card">
+          <h2 class="card-title mb-16">🎛️ معاملات الذكاء الاصطناعي</h2>
+          <div class="form-group">
+            <label>مضاعف R:R (RR Multiplier)</label>
+            <input type="number" class="form-input" id="ai-rr-mult" step="0.1" min="1" max="5" value="1.5" oninput="saveAiParams()" />
+          </div>
+          <div class="form-group">
+            <label>مضاعف SL (SL Multiplier)</label>
+            <input type="number" class="form-input" id="ai-sl-mult" step="0.1" min="0.5" max="3" value="1.0" oninput="saveAiParams()" />
+          </div>
+          <div class="form-group">
+            <label>إزاحة الاحتمالية الدنيا</label>
+            <input type="number" class="form-input" id="ai-min-prob-offset" step="1" min="-10" max="20" value="0" oninput="saveAiParams()" />
+          </div>
+          <div class="form-group">
+            <label>انحياز المتوسطات المتحركة (EM Bias)</label>
+            <input type="number" class="form-input" id="ai-em-bias" step="0.1" min="0" max="2" value="1.0" oninput="saveAiParams()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Adaptation Tab -->
+      <div class="ai-tab-content" id="ai-tab-adaptation">
+        <div class="card">
+          <h2 class="card-title mb-16">🔧 حالة التكيف الديناميكي</h2>
+          <div id="adaptation-log">
+            <div class="ai-terminal">
+              <div class="ai-thought">📊 [التكيف البرمجي] تعديل عتبات مؤشر القوة النسبية لمنع فخاخ الاختراق الصاعد...</div>
+              <div class="ai-thought dim">🛡️ [إدارة المخاطر] تقليص حزام الوقف الوقائي لمنع الانزلاق السعري عند مستويات العرض...</div>
+              <div class="ai-thought dim">⚡ [حلقة التحسين] محاكاة الباكتيست لاختبار فرضية السيولة اللحظية...</div>
+            </div>
+          </div>
+          <button class="btn btn-outline mt-12" style="width:100%" onclick="runRecalibration()">🔄 إعادة المعايرة يدوياً</button>
+        </div>
+      </div>
+
+      <!-- Improvement Loop Tab -->
+      <div class="ai-tab-content" id="ai-tab-loop">
+        <div class="card">
+          <h2 class="card-title mb-16">🔁 حلقة التحسين والباكتيست</h2>
+          <div class="stat-grid-2">
+            <div class="mini-stat">
+              <div class="mini-stat-label">عدد التطورات</div>
+              <div class="mini-stat-value cyan" id="evolution-count">0</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">الفرضيات النشطة</div>
+              <div class="mini-stat-value gold" id="hypotheses-count">0</div>
+            </div>
+          </div>
+          <div id="backtests-list">
+            <div class="empty-state-sm">لم يتم تشغيل باكتيست بعد.</div>
+          </div>
+          <button class="btn btn-primary mt-12" style="width:100%" onclick="runEvolution()">🧬 تشغيل دورة التطور الآن</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== SETTINGS PAGE =================== -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">⚙️ الإعدادات</h1>
+          <p class="page-subtitle">تخصيص سلوك الفاحص وأدوات البيانات</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline" onclick="exportSettings()">📤 تصدير</button>
+          <button class="btn btn-outline" onclick="importSettings()">📥 استيراد</button>
+        </div>
+      </div>
+      <input type="file" id="import-file-input" accept=".json" style="display:none" onchange="onImportFile(this)" />
+
+      <!-- Telegram -->
+      <div class="card">
+        <h2 class="card-title mb-16">📬 إعدادات Telegram</h2>
+        <div class="form-group">
+          <label>Bot Token</label>
+          <input type="text" class="form-input" id="tg-token" placeholder="رمز Telegram Bot" oninput="saveSettings()" />
+        </div>
+        <div class="form-group">
+          <label>Chat IDs (مفصولة بفاصلة)</label>
+          <input type="text" class="form-input" id="tg-chat-ids" placeholder="123456789,987654321" oninput="saveSettings()" />
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">تفعيل إشعارات Telegram</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="tg-enabled-toggle" checked onchange="saveSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Scanning Settings -->
+      <div class="card">
+        <h2 class="card-title mb-16">🔍 إعدادات الفحص</h2>
+        <div class="form-group">
+          <label>الحد الأدنى للاحتمالية (%)</label>
+          <div class="range-row">
+            <input type="range" id="min-prob-range" min="50" max="95" value="70" oninput="onProbChange(this.value)" class="range-input" />
+            <span class="range-value cyan" id="min-prob-display">70%</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>أسلوب التداول</label>
+          <select class="form-input" id="trading-style-select" onchange="saveSettings()">
+            <option value="NORMAL">عادي (Normal)</option>
+            <option value="SCALPING">سكالبينج (Scalping)</option>
+            <option value="FAST_BREAKOUT_SCALPING">اختراق سريع (Fast Breakout Scalping)</option>
+            <option value="HEDGE_MOMENTUM">هيدج مزدوج (Hedge Momentum)</option>
+            <option value="PREVIOUS_DAY_BREAKOUT">اختراق يوم سابق (PDH/PDL)</option>
+            <option value="SMART_LIQUIDITY_SWEEP">كنس السيولة الذكي</option>
+          </select>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">دخول فوري (Instant Entry)</div>
+            <div class="toggle-desc">تفعيل الصفقة فوراً دون انتظار وصول السعر</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="instant-entry-toggle" onchange="saveSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">السماح بإشارات متعددة لنفس العملة</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="multi-signal-toggle" onchange="saveSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">استبدال الإشارات المعلقة الأضعف</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="replace-weak-toggle" onchange="saveSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Coin Selection -->
+      <div class="card">
+        <h2 class="card-title mb-16">🪙 العملات المراقبة</h2>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">مراقبة عملة محددة فقط</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="single-coin-toggle" onchange="toggleSingleCoin(this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div id="single-coin-input" style="display:none">
+          <div class="form-group mt-12">
+            <label>العملة المحددة (مفصولة بفاصلة)</label>
+            <input type="text" class="form-input" id="single-coin-symbol" value="BTCUSDT" oninput="saveSettings()" />
+          </div>
+        </div>
+        <div id="watched-coins-section">
+          <div class="form-group mt-12">
+            <label>قائمة العملات المخصصة</label>
+            <textarea class="form-input" id="selected-symbols" rows="3" placeholder="BTCUSDT,ETHUSDT,SOLUSDT" oninput="saveSettings()">BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,DOGEUSDT,XRPUSDT,ADAUSDT</textarea>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>حد السيولة (عدد العملات المفحوصة)</label>
+          <div class="toggle-row" style="margin-bottom:8px">
+            <div>
+              <div class="toggle-label">تفعيل حد السيولة</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="liquidity-limit-toggle" onchange="toggleLiquidityLimit(this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <input type="number" class="form-input" id="liquidity-limit-count" value="10" min="1" max="100" oninput="saveSettings()" />
+        </div>
+      </div>
+
+      <!-- Strategy Filters -->
+      <div class="card">
+        <h2 class="card-title mb-16">🎯 الاستراتيجيات والفلاتر</h2>
+
+        <div class="form-group mb-16">
+          <label>حزمة الاستراتيجيات المحددة مسبقاً</label>
+          <select class="form-input" id="strategy-preset-select" onchange="saveSettings()">
+            <option value="ALL_COMBINED">كل الاستراتيجيات مدمجة</option>
+            <option value="SMC_FIBONACCI">SMC + Fibonacci</option>
+            <option value="SMC_SUPPLY_DEMAND">SMC + Supply &amp; Demand</option>
+            <option value="LIQUIDATION_CLUSTERS">Liquidation Clusters</option>
+            <option value="GANN_GEOMETRY">Gann Geometry</option>
+            <option value="WYCKOFF">Wyckoff</option>
+            <option value="SMART_LIQUIDITY_SWEEP">Smart Liquidity Sweep</option>
+            <option value="CUSTOM">مخصص</option>
+          </select>
+        </div>
+
+        <div class="strategy-toggles">
+          <div class="toggle-row small">
+            <span class="toggle-label">SMC (Smart Money Concepts)</span>
+            <label class="toggle-switch sm"><input type="checkbox" id="smc-toggle" checked onchange="saveSettings()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row small">
+            <span class="toggle-label">Fibonacci Retracement</span>
+            <label class="toggle-switch sm"><input type="checkbox" id="fib-toggle" checked onchange="saveSettings()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row small">
+            <span class="toggle-label">Supply &amp; Demand Zones</span>
+            <label class="toggle-switch sm"><input type="checkbox" id="sd-toggle" checked onchange="saveSettings()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row small">
+            <span class="toggle-label">Liquidation Clusters</span>
+            <label class="toggle-switch sm"><input type="checkbox" id="liq-toggle" checked onchange="saveSettings()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row small">
+            <span class="toggle-label">Gann Square of Nine</span>
+            <label class="toggle-switch sm"><input type="checkbox" id="gann-sq-toggle" checked onchange="saveSettings()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row small">
+            <span class="toggle-label">Gann Price Angles</span>
+            <label class="toggle-switch sm"><input type="checkbox" id="gann-angle-toggle" checked onchange="saveSettings()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row small">
+            <span class="toggle-label">Wyckoff Method</span>
+            <label class="toggle-switch sm"><input type="checkbox" id="wyckoff-toggle" checked onchange="saveSettings()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row small">
+            <span class="toggle-label">Smart Liquidity Sweep</span>
+            <label class="toggle-switch sm"><input type="checkbox" id="smart-sweep-toggle" checked onchange="saveSettings()"><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Advanced Filters -->
+      <div class="card">
+        <h2 class="card-title mb-16">🔩 فلاتر متقدمة</h2>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">فلتر حجم التداول</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="vol-filter-toggle" onchange="toggleVolFilter(this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div id="vol-filter-row" style="display:none">
+          <div class="form-group">
+            <label>الحد الأدنى لنسبة الحجم (x المتوسط)</label>
+            <input type="number" class="form-input" id="vol-min-ratio" value="0.8" min="0.1" max="5" step="0.1" oninput="saveSettings()" />
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">فلتر VWAP</div>
+            <div class="toggle-desc">السماح فقط بالصفقات فوق/تحت VWAP</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="vwap-filter-toggle" onchange="saveSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">فلتر نسبة مشتريات 4H</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="buyers-filter-toggle" onchange="toggleBuyersFilter(this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div id="buyers-filter-row" style="display:none">
+          <div class="form-group">
+            <label>الحد الأدنى لنسبة المشتريات (%)</label>
+            <input type="number" class="form-input" id="buyers-min-pct" value="60" min="50" max="90" oninput="saveSettings()" />
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">فلتر Market Cap</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="mcap-filter-toggle" onchange="toggleMcapFilter(this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">فلتر السعر</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="price-filter-toggle" onchange="togglePriceFilter(this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">استبعاد عملات مشهورة بالتذبذب الشديد</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="high-vol-filter-toggle" onchange="saveSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">استبعاد العملات الجانبية (Sideways)</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="sideways-filter-toggle" onchange="saveSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">استبعاد عملات الميم (Meme Coins)</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="meme-filter-toggle" onchange="saveSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">وضع صانع السوق (Market Maker Mode)</div>
+            <div class="toggle-desc">الدخول عند نقطة الوقف لاقتناص كنس السيولة</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="mm-mode-toggle" onchange="saveSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">وضع بدون وقف خسارة</div>
+            <div class="toggle-desc">⚠️ تحذير: عالي المخاطرة</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="no-sl-toggle" onchange="saveSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Backup / Restore -->
+      <div class="card">
+        <h2 class="card-title mb-16">☁️ النسخ الاحتياطي والاستعادة</h2>
+        <p class="card-desc">احفظ إعداداتك وإشاراتك في ملف JSON محلي واستعدها في أي وقت.</p>
+        <div class="button-row mt-12">
+          <button class="btn btn-outline" onclick="exportSettings()" style="flex:1">📤 تصدير الإعدادات</button>
+          <button class="btn btn-outline" onclick="exportSignals()" style="flex:1">📤 تصدير الإشارات</button>
+        </div>
+        <div class="button-row mt-8">
+          <button class="btn btn-ghost" onclick="importSettings()" style="flex:1">📥 استيراد الإعدادات</button>
+          <button class="btn btn-ghost" onclick="importSignals()" style="flex:1">📥 استيراد الإشارات</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" style="display:none"></div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="modal-overlay" style="display:none">
+    <div class="modal">
+      <div class="modal-title" id="modal-title">تأكيد</div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+        <button class="btn btn-danger" id="modal-confirm-btn">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="binance.js"></script>
+  <script src="okx.js"></script>
+  <script src="telegram.js"></script>
+  <script src="analyzer.js"></script>
+  <script src="ai_brain.js"></script>
+  <script src="scanner.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
